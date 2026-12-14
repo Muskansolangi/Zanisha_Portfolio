@@ -1,0 +1,56 @@
+/* ==========================================================================
+   ANIMATIONS — keyframes, initial reveal states, reduced-motion fallbacks.
+   Scroll-driven motion lives in js/animations.js (GSAP + ScrollTrigger).
+   ========================================================================== */
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes nudge { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(4px); } }
+@keyframes slide-x { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(.5rem); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+/* Hero intro.
+   With JavaScript + motion, GSAP plays the intro (js/animations.js) and these
+   start states keep the first paint clean. Without JS, a CSS-only intro runs. */
+.js-motion .hero__first,
+.js-motion .hero__last,
+.js-motion .hero__statement,
+.js-motion .hero__meta,
+.js-motion .hero__scroll,
+.js-motion .hero__kicker,
+.js-motion .hero__orbit { opacity: 0; }
+.js-motion .hero__portrait { clip-path: inset(100% 0 0 0); }
+
+html:not(.js-motion) .hero__first .ch { animation: char-in 1.3s var(--ease-out) both; }
+html:not(.js-motion) .hero__first .ch:nth-child(2) { animation-delay: .06s; }
+html:not(.js-motion) .hero__first .ch:nth-child(3) { animation-delay: .12s; }
+html:not(.js-motion) .hero__first .ch:nth-child(4) { animation-delay: .18s; }
+html:not(.js-motion) .hero__first .ch:nth-child(5) { animation-delay: .24s; }
+html:not(.js-motion) .hero__first .ch:nth-child(6) { animation-delay: .3s; }
+html:not(.js-motion) .hero__first .ch:nth-child(7) { animation-delay: .36s; }
+@keyframes char-in { from { transform: translateY(60%) rotate(6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+html:not(.js-motion) .hero__portrait { animation: portrait-in 1.6s var(--ease-out) .2s both; }
+@keyframes portrait-in { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+html:not(.js-motion) .hero__statement,
+html:not(.js-motion) .hero__meta,
+html:not(.js-motion) .hero__last { animation: rise 1s var(--ease-out) .8s both; }
+
+/* Elements revealed on scroll start hidden only when JS + GSAP are running */
+.js-motion [data-reveal] { opacity: 0; transform: translateY(40px); }
+
+/* Split headings (words wrapped by animations.js) */
+.sw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.sw > span { display: inline-block; will-change: transform; }
+
+/* ---------- Reduced motion: everything visible, nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee, .hero__orbit, .hero__scroll svg, .about__stamp svg { animation: none !important; }
+}
